@@ -1,0 +1,191 @@
+<!doctype html><html lang="ka"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vaski • Solana Radar Pro</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080e17;color:#edf2fa;font:14px/1.6 system-ui,sans-serif}main{max-width:1260px;margin:auto;padding:28px 4%}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}strong{letter-spacing:3px}i,.up{color:#60e5bc;font-style:normal}.down{color:#ffac91}small,p,label,th,summary{color:#a7b6ce}h1{font-size:clamp(28px,5vw,46px);margin:26px 0 0;letter-spacing:-1px}h3{margin:0}button,input{padding:9px 13px;border:1px solid #39465f;background:#18253a;color:white;border-radius:9px;font:inherit}button{cursor:pointer}button:hover{border-color:#60e5bc}button:disabled{opacity:.5;cursor:default}#go{background:#60e5bc;color:#09221b;font-weight:bold}input{max-width:100%;width:340px}input[type=checkbox]{width:auto;accent-color:#60e5bc}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:18px 0}article,section{background:#101b2a;border:1px solid #233249;border-radius:15px;padding:17px;overflow:auto}article b{display:block;font:600 24px/1.7 monospace}section{margin:14px 0}table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}td,th{padding:10px 8px;text-align:right;border-bottom:1px solid #263648}td:first-child,th:first-child{text-align:left}td button{font-size:12px;padding:6px 9px}a{color:#98ccff}p{margin:8px 0;overflow-wrap:anywhere}summary{cursor:pointer}#details{border-left:3px solid #60e5bc}#err{color:#ffbb98}
+</style><main><header><strong><i>◈</i> VASKI / RADAR PRO</strong><small>SOLANA　•　DEX SCREENER　•　PAPER ONLY</small></header>
+<h1>მემკოინების <i>სკანერი</i></h1><p>Solana-ს უახლესი პროფილები • ფასები დოლარში • რეალური ფული არ გამოიყენება</p>
+<div class="grid"><article>ტოკენები<b id="count">—</b></article><article>თავისუფალი თანხა<b id="cash">$1,000</b></article><article>პორტფელი გაყიდვისას<b id="equity">—</b></article><article>დახურული მოგება / ზარალი<b id="pl">—</b></article></div>
+<section><div class="row"><button id="go">განახლება</button><label><input id="auto" type="checkbox" checked> ყოველ 30 წამში</label><label><input type="checkbox" id="filter"> ლიკვიდობა ≥ $20,000</label><button id="csv">CSV ↓</button></div>
+<p role="status" id="status">დაკავშირება…</p><p id="err"></p>
+<div class="row"><input id="mint" placeholder="Solana mint მისამართი" aria-label="Solana mint" maxlength="44"><button id="add">მისამართით დამატება</button></div></section>
+<section><div class="row"><h3>სტრატეგიების შედარება</h3><div><button id="pause">ტესტის შეჩერება</button> <button id="report">შეჯამება ↓</button> <button id="log">ოპერაციები ↓</button> <button id="raw">ფასები ↓</button></div></div><p id="life"></p><i id="verdict"></i><p id="storeWarn" class="down"></p>
+<table><thead><tr><th>სტრატეგია</th><th>ელოდება</th><th>ღია</th><th>დახურული</th><th>პორტფელი</th><th>წმინდა¹</th><th>მოგება %</th><th>საშუალო¹</th><th>ვარდნა</th><th>3% ხარჯით¹</th><th>გაუქმდა</th><th>უცნობი</th></tr></thead><tbody id="scores"></tbody></table>
+<svg id="curves" viewBox="0 0 800 120" style="width:100%;height:130px" preserveAspectRatio="none"></svg><small id="limits"></small><details open><summary>რამდენად მდგრადია შედეგი?</summary><table><thead><tr><th>სტრატეგია</th><th>უნიკალური ტოკენი</th><th>მედიანა</th><th>საუკეთესო</th><th>უარესი</th><th>საუკეთესოს გარეშე</th><th>მოგება / ზარალი</th><th>უცნობი = 0²</th></tr></thead><tbody id="evidence"></tbody></table><small>ბოლო 3,500 მოვლენაში დახურული პოზიციები. მოგება / ზარალი ადარებს მოგებების ჯამს ზარალის აბსოლუტურ ჯამთან. ² მიმდინარე პორტფელი, თუ უცნობი ფასის მქონე პოზიციების ღირებულებას ნულად ჩავთვლით.</small></details><p id="recent"></p><details><summary>ღია პოზიციები</summary><div id="active"></div></details>
+<details><summary>წესები და ხარჯები</summary><p>თითო სტრატეგიას აქვს დამოუკიდებელი $1,000. საბაზისო ფილტრი ირჩევს 5 წუთიდან 72 საათამდე პულებს, მინიმუმ $5,000 ლიკვიდობით, დადებითი საათობრივი ბრუნვით და ბოლო 5 წუთში სულ მცირე 3 ყიდვითა და 3 გაყიდვით. 80% ან მეტი რყევა გამორიცხულია.</p>
+<p>0 კონტროლი • მხოლოდ საბაზისო ფილტრი. 1 Momentum • 5 წუთში +3%–დან +35%-მდე. 2 უკუსვლა • −35%–დან −3%-მდე. 3 ყიდვის წნეხი • მინიმუმ 20 ოპერაცია და ყიდვების რაოდენობა გაყიდვებზე მინიმუმ 1.5-ჯერ მეტი. 4 მაღალი ბრუნვა • საათში ლიკვიდობის ორმაგი ბრუნვა ან მეტი და დადებითი 5-წუთიანი ცვლილება.</p>
+<p>ლიკვიდობის კლებადობით მაქსიმუმ 5 პოზიცია თითო $10. ერთ ტოკენზე თითო ცდა 24 საათში. სიგნალის შემდეგ ვიყენებთ შემდეგ სინჯს. 90 წამზე ძველი შესვლა უქმდება. გასვლა 3 წუთში ან −10% / +20% მოძრაობის აღმოჩენის შემდეგ პირველ ხელმისაწვდომ სინჯზე. გაყიდვა მხოლოდ იმავე პულში. 5% ვარდნა აჩერებს ახალ სიგნალებს. დაკარგული ფასისას პოზიცია ღია რჩება და შეიძლება სრულად გაუფასურდეს.</p>
+<p>¹ მხოლოდ დახურული პოზიციები. თითო მხარეს 1% და $0.01, შედარებისთვის 3% და $0.01. გრაფიკი მოიცავს ღია პოზიციებს. ზღვრები ექსპერიმენტულია. მონაცემები ინახება ამ ბრაუზერში, ბოლო 3,500 მოვლენა და 2,600 ფასის ჩანაწერი. ტესტისთვის დატოვე ერთი ჩანართი გახსნილი. ქვედა ფილტრი მხოლოდ ცხრილს ცვლის.</p></details></section><h3>ხელით ვაჭრობის სიმულაცია</h3><section id="details"><h3>ტოკენის შემოწმება</h3><p id="audit">აირჩიე „კვლევა“. ნახავ უმსხვილესი ანგარიშების წილს, ტოკენის გამოშვებისა და გაყინვის უფლებებს, სოციალური ბმულების რაოდენობას და შესაძლო რისკებს.</p></section>
+<section><h3>ბაზარი</h3><p>დალაგებულია ლიკვიდობით. 5 წთ სვეტში ჩანს ყიდვების და გაყიდვების რაოდენობა.</p>
+<table><thead><tr><th>ტოკენი / პული</th><th>ასაკი</th><th>ფასი</th><th>ლიკვიდობა</th><th>ბრუნვა 1სთ</th><th>ცვლილება 5წთ</th><th>5 წთ ↑/↓</th><th>ნიშნები</th><th>სიმულაცია</th></tr></thead><tbody id="list"></tbody></table></section>
+<section><h3>ვირტუალური პოზიციები</h3><p id="pos"></p><div id="positions"></div><p id="history"></p></section>
+<details open><summary>მეთოდი და შეზღუდვები</summary><p>DEX Screener-ის ბოლო პროფილები ყველა ახალ ტოკენს არ მოიცავს. ყველა მათგანი მემკოინი არ არის. ასაკი ეხება პულს. თითო მისამართზე ვირჩევთ ყველაზე ლიკვიდურ ხელმისაწვდომ პულს. ფასი შეიძლება დაგვიანებული იყოს.</p>
+<p>„−$10“ ხსნის ვირტუალურ პოზიციას. ყიდვისა და გაყიდვისას ცალ-ცალკე ვაკლებთ 1%-ს და $0.01-ს. ეს ხარჯის ვარაუდია. რეალური გაყიდვის შესაძლებლობა არ მოწმდება. დაკარგული ფასისას პორტფელის ჯამი უცნობია. პოზიციები ინახება ამ ბრაუზერში. CSV მოიცავს მიმდინარე სინჯსა და გარიგებებს.</p>
+<p>რისკის პირობითი ნიშნებია პულის ასაკი 1 საათზე ნაკლები, $20,000-ზე ნაკლები ლიკვიდობა, 5 წუთში მინიმუმ 20% ცვლილება, გაყიდვების არქონა ყიდვების ფონზე და საათში ლიკვიდობაზე ხუთჯერ დიდი ბრუნვა. ნიშნების არქონა უსაფრთხოებას არ ადასტურებს. კონცენტრაციაში შეიძლება პულისა და ბირჟის ანგარიშებიც შედიოდეს. ბმულების რაოდენობა არ ზომავს სოციალურ აქტივობას.</p></details></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),dex='https://api.dexscreener.com/',valid=x=>/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(x),key='vaski.sol.paper.1';
+const fmt=x=>Number.isFinite(x)?'$'+x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'—',price=x=>x>0?'$'+Number(x).toPrecision(5):'—';
+let s={cash:1000,held:{},trades:[],pins:[],profit:0},data=[],last=0,busy=false,check=0,previous={};
+try{const old=JSON.parse(localStorage.getItem(key));if(old&&old.held&&old.trades)s=old}catch{}
+function persist(){try{localStorage.setItem(key,JSON.stringify(s))}catch{$('err').textContent='ბრაუზერმა შენახვა დაბლოკა. გამოიყენე CSV.'}}
+async function json(url,opts={}){const r=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(11000),...opts});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
+function normalize(p){
+const a=p.baseToken.address,L=p.liquidity?.usd,V=p.volume?.h1,c=p.priceChange?.m5,t=p.txns?.m5,h=p.pairCreatedAt?(Date.now()-p.pairCreatedAt)/36e5:null,flags=[];
+if(!L||L<20000)flags.push('დაბალი ან უცნობი ლიკვიდობა');if(h!=null&&h<1)flags.push('ახალი პული');if(Math.abs(c)>=20)flags.push('მკვეთრი მოძრაობა');if(t?.buys>0&&t?.sells===0)flags.push('გაყიდვები არ ჩანს');if(L&&V/L>5)flags.push('მაღალი ბრუნვა');
+if(previous[a]?.pair===p.pairAddress&&L>0&&L<previous[a].L*.7)flags.push('ლიკვიდობა დაეცა >30%');
+return {a,pair:p.pairAddress,name:String(p.baseToken.symbol||'?').slice(0,20),dex:p.dexId,px:Number(p.priceUsd),L,V,c,h,buys:t?.buys,sells:t?.sells,flags,social:p.info?.socials?.length||0}}
+async function refresh(){
+ if(busy)return;busy=true;$('go').disabled=$('add').disabled=true;$('status').textContent='ფასების განახლება…';$('err').textContent='';
+ try{
+ let profiles=[];try{profiles=await json(dex+'token-profiles/latest/v1')}catch(e){$('err').textContent='პროფილები მიუწვდომელია '+e.message}
+ const ids=[...new Set([...Object.keys(s.held),...s.pins,...watch(),...profiles.filter(p=>p.chainId==='solana').map(p=>p.tokenAddress)].filter(valid))].slice(0,60);
+ if(!ids.length)throw Error('პროფილები ვერ მოიძებნა');
+ let pairs=await json(dex+'tokens/v1/solana/'+ids.slice(0,30).join(','));if(ids.length>30)pairs.push(...await json(dex+'tokens/v1/solana/'+ids.slice(30).join(',')));
+ const map=new Map();
+ for(const p of pairs){if(p.chainId!=='solana'||!ids.includes(p.baseToken?.address)||!valid(p.pairAddress)||!(Number(p.priceUsd)>0))continue;
+ const r=normalize(p);if(!map.has(r.a)||(map.get(r.a).L||0)<(r.L||0))map.set(r.a,r)}
+ if(!map.size)throw Error('ფასები მიუწვდომელია');
+ data=[...map.values()].sort((a,b)=>(b.L||0)-(a.L||0));last=Date.now();advance(lab,data,last);saveLab();previous=Object.fromEntries(data.map(x=>[x.a,x]));
+ $('status').textContent=new Date().toLocaleTimeString()+' • მიღებულია '+data.length+' / '+ids.length+' ფასი. '+(s.pins[0]&&!map.has(s.pins[0])?'დამატებული ტოკენის ფასი ვერ მოიძებნა.':'');
+ }catch(e){lab.errors++;last=0;$('status').textContent='განახლება ვერ მოხერხდა • '+e.message+' • ძველი ფასებით ვაჭრობა შეჩერებულია'}
+ finally{busy=false;$('go').disabled=$('add').disabled=false;render()}
+}
+function el(tag,txt){let x=document.createElement(tag);x.textContent=txt;return x}
+function btn(txt,fn,off=false){const x=el('button',txt);x.onclick=fn;x.disabled=off;return x}
+const fresh=()=>last>0&&Date.now()-last<95000&&!busy,exit=(p,r)=>Math.max(0,p.units*r.px*.99-.01);
+function trade(a,sell){
+ const r=data.find(x=>x.a===a),p=s.held[a];if(!fresh()||!r||!r.L||!!p!==sell)return;
+ if(!sell&&(s.cash<10||Object.keys(s.held).length>=10))return;
+ const value=sell?exit(p,r):10;
+ if(sell){s.cash+=value;s.profit+=value-10;delete s.held[a]}else{s.cash-=10;s.held[a]={name:r.name,units:9.99*.99/r.px,entry:r.px}}
+ s.trades.push([new Date().toISOString(),sell?'SELL':'BUY',a,r.pair,r.px,value,s.cash]);persist();render()
+}
+function render(){display();
+ $('cash').textContent=fmt(s.cash);$('pl').textContent=fmt(s.profit);$('list').replaceChildren();$('positions').replaceChildren();
+ const visible=data.filter(r=>!$('filter').checked||r.L>=20000);$('count').textContent=visible.length;
+ for(const r of visible){
+ let tr=$('list').insertRow(),td=tr.insertCell(),link=el('a',r.name);
+ link.href='https://dexscreener.com/solana/'+r.pair;link.target='_blank';link.rel='noopener noreferrer';
+ td.append(link,el('br',''),el('small',r.dex+' · '+r.a.slice(0,5)+'…'+r.a.slice(-4)));
+ for(const z of [r.h==null?'—':r.h<24?r.h.toFixed(1)+'h':Math.floor(r.h/24)+'d',price(r.px),fmt(r.L),fmt(r.V),r.c==null?'—':r.c+'%',(r.buys??'—')+'/'+(r.sells??'—')])tr.insertCell().textContent=z;
+ let flags=tr.insertCell();flags.textContent=r.flags.length?'⚠ '+r.flags.length:'—';flags.title=r.flags.join(', ');flags.className='down';
+ tr.insertCell().append(btn('კვლევა',()=>audit(r)),' ',btn(s.held[r.a]?'ღიაა':'−$10',()=>trade(r.a,false),!!s.held[r.a]||!fresh()||!r.L||s.cash<10||Object.keys(s.held).length>=10))
+ }
+ let total=s.cash;
+ for(const [a,p] of Object.entries(s.held)){const r=data.find(x=>x.a===a),v=r?.L&&fresh()?exit(p,r):NaN;total+=v;
+ let line=el('p',p.name+' • '+a.slice(0,7)+'… • '+fmt(v)+' ('+fmt(v-10)+') ');line.append(btn('ვირტუალური გაყიდვა',()=>trade(a,true),!Number.isFinite(v)));$('positions').append(line)}
+ $('equity').textContent=fmt(total);$('pos').textContent=Object.keys(s.held).length+' / 10 ღია • '+s.trades.length+' ოპერაცია';
+ $('history').textContent=s.trades.slice(-4).map(t=>t[1]+' '+t[2].slice(0,6)+'… '+fmt(t[5])).join('  ·  ')
+}
+async function rpc(method,params){
+ const v=await json('https://api.mainnet-beta.solana.com',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})});if(!v.result?.value)throw Error('RPC');return v.result.value}
+async function audit(r){
+ const id=++check,box=$('audit'),prefix=r.name+' • '+r.a+' • სოციალური ბმულები '+r.social+' • '+(r.flags.join(' • ')||'საბაზრო ფილტრებით ნიშნები არ ჩანს')+' • ';
+ box.textContent=prefix+'მოწმდება…';$('details').scrollIntoView({block:'nearest'});
+ let pct=null,auth='',source='',risks=[];
+ try{
+ const report=await json('https://api.rugcheck.xyz/v1/tokens/'+r.a+'/report');
+ if(report.mint&&report.mint!==r.a)throw Error();
+ const top=report.topHolders?.slice(0,10);
+ if(top?.length&&top.every(t=>Number.isFinite(t.pct))){pct=top.reduce((a,t)=>a+t.pct,0);source='RugCheck'}
+ if(report.token&&'mintAuthority' in report.token&&'freezeAuthority' in report.token)auth=authority(report.token);
+ risks=(report.risks||[]).slice(0,5).map(x=>String(x.name).slice(0,70))
+ }catch{}
+ if(!auth||pct==null)try{
+ const mint=(await rpc('getAccountInfo',[r.a,{encoding:'jsonParsed'}])).data.parsed.info;auth=authority(mint);
+ if(pct==null&&Number(mint.supply)>0){const t=await rpc('getTokenLargestAccounts',[r.a]);if(t.length){pct=100*t.slice(0,10).reduce((a,b)=>a+Number(b.amount),0)/Number(mint.supply);source='Solana RPC'}}
+ }catch{}
+ if(check!==id)return;
+ box.textContent=prefix+(pct!=null&&pct>=0&&pct<=100.01?'უმსხვილესი 10-მდე ანგარიში '+pct.toFixed(2)+'% ('+source+')':'კონცენტრაცია უცნობია')+' • '+(auth||'უფლებები უცნობია')+(risks.length?' • RugCheck: '+risks.join(', '):'')+' ';
+ let link=el('a','Solscan ↗');link.href='https://solscan.io/token/'+r.a;link.target='_blank';link.rel='noopener noreferrer';box.append(link)
+}
+function authority(m){return 'გამოშვების უფლება '+(m.mintAuthority===null?'გაუქმებულია':m.mintAuthority?'აქტიურია':'უცნობია')+' • გაყინვის უფლება '+(m.freezeAuthority===null?'გაუქმებულია':m.freezeAuthority?'აქტიურია':'უცნობია')}
+$('go').onclick=refresh;$('filter').onchange=render;
+$('add').onclick=()=>{let a=$('mint').value.trim();if(!valid(a)){$('err').textContent='შეიყვანე Solana mint მისამართი';return}
+ s.pins=[a,...s.pins.filter(x=>x!==a)].slice(0,5);persist();$('mint').value='';$('filter').checked=false;refresh()};
+$('csv').onclick=()=>{
+ const rows=[['UTC','type','mint','pool','priceUsd','paperValue','cash','liquidity','volume1h','buys5m','sells5m','change5m'],...s.trades,...data.map(r=>[last?new Date(last).toISOString():'STALE','QUOTE',r.a,r.pair,r.px,'','',r.L,r.V,r.buys,r.sells,r.c])];
+ const a=el('a','');a.href=URL.createObjectURL(new Blob([rows.map(x=>x.join(',')).join('\r\n')],{type:'text/csv'}));a.download='SolanaRadar-'+Date.now()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
+const plans=['კონტროლი','Momentum','უკუსვლა','ყიდვის წნეხი','მაღალი ბრუნვა'];
+const labKey='radar-forward-01';
+function blank(){return {started:Date.now(),ticks:0,last:0,gaps:0,errors:0,pause:false,books:plans.map(()=>({cash:1000,open:{},wait:{},closed:0,win:0,pos:0,neg:0,peak:1000,dd:0,stress:0,expired:0,seen:{},series:[]})),events:[],samples:[]}}
+let lab=blank();try{lab=JSON.parse(localStorage.getItem(labKey))||lab}catch{}
+function saveLab(){try{localStorage.setItem(labKey,JSON.stringify(lab))}catch{$('storeWarn').textContent='შენახვა ვერ მოხერხდა • ჩამოტვირთე ჩანაწერები'}}
+function validQuote(r){return !!r&&r.L>0&&Number.isFinite(r.px)&&r.px>0}
+function eligible(r){return validQuote(r)&&r.L>=5000&&r.h>=1/12&&r.h<=72&&r.buys>=3&&r.sells>=3&&Number.isFinite(r.c)&&Math.abs(r.c)<80&&r.V>0}
+function match(i,r){return [true,r.c>=3&&r.c<=35,r.c<=-3&&r.c>=-35,r.buys>=1.5*r.sells&&r.buys+r.sells>=20,r.V>=2*r.L&&r.c>0][i]}
+function value(p,r,f=.01){return Math.max(0,9.99*(1-f)**2*r.px/p.entry-.01)}
+function mark(b,map){
+ let equity=b.cash,missing=0;
+ for(let [a,p] of Object.entries(b.open)){let r=map.get(a);if(!validQuote(r)||p.pair!==r.pair)missing++;else equity+=value(p,r)}
+ return {equity,missing}
+}
+function advance(l,rows,now){
+ if(l.pause||now-l.last<25000)return;
+ if(l.last&&now-l.last>90000)l.gaps++;
+ l.last=now;l.ticks++;
+ const map=new Map(rows.map(r=>[r.a,r])),iso=new Date(now).toISOString();
+ const pool=rows.filter(eligible).sort((a,b)=>b.L-a.L||a.a.localeCompare(b.a));
+ l.available=pool.length;
+ for(const r of rows)l.samples.push([iso,r.a,r.pair,r.px,r.L,r.V,r.buys,r.sells,r.c,r.h,Number(eligible(r))]);
+ l.samples=l.samples.slice(-2600);
+ l.books.forEach((b,i)=>{
+ function event(kind,a,p,r,net='',note=''){l.events.push([iso,i,kind,a,p.pair,r?.px??'',net,note,b.cash])}
+ for(let [a,p] of Object.entries(b.open)){
+ const r=map.get(a);if(!validQuote(r)||r.pair!==p.pair)continue;
+ const change=r.px/p.entry-1;
+ if(p.reason||now-p.time>=180000){
+ const net=value(p,r)-10;b.cash+=10+net;b.closed++;b.stress+=value(p,r,.03)-10;
+ if(net>0){b.win++;b.pos+=net}else b.neg-=net;
+ event('SELL',a,p,r,net,p.reason||'TIME');delete b.open[a]
+ }else if(change<=-.1||change>=.2){p.reason=change<=-.1?'STOP':'TARGET';event('EXIT_SIGNAL',a,p,r,'',p.reason)}
+ }
+ for(let [a,p] of Object.entries(b.wait)){
+ const r=map.get(a);delete b.wait[a];
+ if(now-p.time>90000||!validQuote(r)||r.L<5000||r.pair!==p.pair||b.cash<10){b.expired++;event('CANCEL',a,p,r);continue}
+ b.cash-=10;b.open[a]={time:now,pair:p.pair,entry:r.px,name:r.name};event('BUY',a,p,r)
+ }
+ const {equity,missing}=mark(b,map);
+ if(!missing){b.peak=Math.max(b.peak,equity);b.dd=Math.max(b.dd,1-equity/b.peak)}
+ b.series.push(missing?null:equity);b.series=b.series.slice(-120);
+ for(let a in b.seen)if(now-b.seen[a]>86400000)delete b.seen[a];
+ if(b.dd>=.05||missing)return;
+ let slots=Math.min(5-Object.keys(b.open).length,Math.floor(b.cash/10));
+ for(const r of pool){
+ if(slots<=0)break;if(b.seen[r.a]||b.open[r.a]||!match(i,r))continue;
+ b.seen[r.a]=now;b.wait[r.a]={time:now,pair:r.pair};event('SIGNAL',r.a,b.wait[r.a],r);slots--
+ }
+ });
+ l.events=l.events.slice(-3500)
+}
+function watch(){return [...new Set(lab.books.flatMap(b=>[...Object.keys(b.open),...Object.keys(b.wait)]))]}
+function exportRows(head,rows,label){let url=URL.createObjectURL(new Blob([[head,...rows.map(row=>row.join(','))].join('\r\n')],{type:'text/csv'}));let link=el('a','');link.href=url;link.download='Radar-'+label+'-'+Date.now()+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),4000)}
+$('report').onclick=()=>exportRows('startedUTC,lastUTC,plan,closed,win,realized,stressNet,maxDrawdownPct,open,unknown,equityIfUnknownZero,expired,gaps,errors',lab.books.map((b,i)=>{const m=mark(b,new Map((fresh()?data:[]).map(r=>[r.a,r])));return [new Date(lab.started).toISOString(),new Date(lab.last).toISOString(),i,b.closed,b.win,b.pos-b.neg,b.stress,b.dd*100,Object.keys(b.open).length,m.missing,m.equity,b.expired,lab.gaps,lab.errors]}),'summary');
+function display(){
+ const mp=new Map((fresh()?data:[]).map(r=>[r.a,r]));
+ $('pause').textContent=lab.pause?'გაგრძელება':'ტესტის შეჩერება';
+ $('life').textContent=(lab.pause?'შეჩერებულია':'ავტომატური სიმულაცია')+' • '+lab.ticks+' სინჯი • ბოლო ფილტრი '+(lab.available||0)+' ტოკენი • წყვეტა '+lab.gaps+' • შეცდომა '+lab.errors+' • დაწყება '+new Date(lab.started).toLocaleString();
+ $('evidence').replaceChildren();$('scores').replaceChildren();$('active').replaceChildren();
+ const colors=['#b2bfd1','#58f1b6','#f4ac68','#a990ff','#53bcff'];
+ let scale=Math.max(.2,...lab.books.flatMap(b=>b.series.map(v=>v==null?0:Math.abs(v-1000))));
+ $('curves').innerHTML='<path d="M0 60H800" stroke="#64758a" stroke-dasharray="4 5"/>';
+ lab.books.forEach((b,i)=>{
+ let {equity,missing}=mark(b,mp),n=b.closed,net=b.pos-b.neg;
+ const sells=lab.events.filter(e=>e[1]===i&&e[2]==='SELL'),pnl=sells.map(e=>e[6]).sort((a,b)=>a-b),k=pnl.length,mid=Math.floor(k/2),sum=xs=>xs.reduce((a,x)=>a+x,0),loss=-sum(pnl.filter(v=>v<0)),gain=sum(pnl.filter(v=>v>0));
+ const z=$('evidence').insertRow();for(let x of [plans[i],new Set(sells.map(e=>e[3])).size,k?fmt((pnl[mid]+pnl[Math.floor((k-1)/2)])/2):'—',fmt(pnl.at(-1)),fmt(pnl[0]),k>=2?fmt(sum(pnl)-pnl.at(-1)):'—',loss?(gain/loss).toFixed(2):'—',fmt(equity)])z.insertCell().textContent=x;z.cells[0].style.color=colors[i];
+ const row=$('scores').insertRow();
+ for(let v of [plans[i],Object.keys(b.wait).length,Object.keys(b.open).length,n,missing?'?':fmt(equity),fmt(net),n?Math.round(b.win/n*100)+'%':'—',n?fmt(net/n):'—',(100*b.dd).toFixed(2)+'%',fmt(b.stress),b.expired,missing])row.insertCell().textContent=v;
+ row.cells[0].style.color=colors[i];
+ let d=b.series.map((v,j)=>v===null?'':((!j||b.series[j-1]===null)?'M':'L')+(j*800/Math.max(1,b.series.length-1))+' '+(60-54*(v-1000)/scale)).join(' ');
+ if(d)$('curves').innerHTML+='<path d="'+d+'" stroke="'+colors[i]+'" stroke-width="2" fill="none"/>';
+ for(let [a,p] of Object.entries(b.open)){const r=mp.get(a);$('active').append(el('p',plans[i]+' • '+p.name+' • '+a.slice(0,8)+'… • '+(validQuote(r)&&r.pair===p.pair?fmt(value(p,r)-10):'ფასი უცნობია')+' • '+new Date(p.time).toLocaleTimeString()))}
+ });
+ $('limits').textContent='გრაფიკის შუა ხაზი $1,000 • დიაპაზონი ±'+fmt(scale)+' • ბოლო 120 სინჯი';
+ $('verdict').textContent=lab.books.every(b=>b.closed>=30)?'შეადარე ხარჯების შემდეგ შედეგი კონტროლს. შეამოწმე მომდევნო პერიოდშიც.':'გამარჯვებული ჯერ არ დგინდება • თითო სტრატეგიაზე 30 დახურვაც მხოლოდ საწყისი შემოწმებაა.';
+ $('recent').textContent=lab.events.slice(-6).reverse().map(e=>plans[e[1]]+' '+e[2]+' '+e[3].slice(0,6)+'… '+(e[6]===''?'':fmt(e[6]))).join('  ·  ')
+}
+$('pause').onclick=()=>{if(!lab.pause){for(const b of lab.books){b.expired+=Object.keys(b.wait).length;b.wait={}}}lab.pause=!lab.pause;saveLab();display()};
+$('log').onclick=()=>exportRows('UTC,plan,event,mint,pool,priceUSD,netUSD,reason,cash',lab.events,'events');
+$('raw').onclick=()=>exportRows('UTC,mint,pool,priceUSD,liquidity,volume1h,buys5m,sells5m,change5m,hours,eligible',lab.samples,'quotes');
+
+setInterval(()=>{if($('auto').checked)refresh()},30000);setInterval(()=>{if(last&&Date.now()-last>95000&&!busy){last=0;$('status').textContent='ფასები მოძველდა. დააჭირე განახლებას.';render()}},5000);render();refresh()
+</script></html>

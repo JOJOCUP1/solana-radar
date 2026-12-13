@@ -1,0 +1,103 @@
+<!doctype html><html lang="ka"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vaski • Solana Radar</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080e17;color:#edf2fa;font:14px/1.6 system-ui,sans-serif}main{max-width:1260px;margin:auto;padding:28px 4%}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}strong{letter-spacing:3px}i,.up{color:#60e5bc;font-style:normal}.down{color:#ffac91}small,p,label,th,summary{color:#a7b6ce}h1{font-size:clamp(28px,5vw,46px);margin:26px 0 0;letter-spacing:-1px}h3{margin:0}button,input{padding:9px 13px;border:1px solid #39465f;background:#18253a;color:white;border-radius:9px;font:inherit}button{cursor:pointer}button:hover{border-color:#60e5bc}button:disabled{opacity:.5;cursor:default}#go{background:#60e5bc;color:#09221b;font-weight:bold}input{max-width:100%;width:340px}input[type=checkbox]{width:auto;accent-color:#60e5bc}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:18px 0}article,section{background:#101b2a;border:1px solid #233249;border-radius:15px;padding:17px;overflow:auto}article b{display:block;font:600 24px/1.7 monospace}section{margin:14px 0}table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}td,th{padding:10px 8px;text-align:right;border-bottom:1px solid #263648}td:first-child,th:first-child{text-align:left}td button{font-size:12px;padding:6px 9px}a{color:#98ccff}p{margin:8px 0;overflow-wrap:anywhere}summary{cursor:pointer}#details{border-left:3px solid #60e5bc}#err{color:#ffbb98}
+</style><main><header><strong><i>◈</i> VASKI / RADAR</strong><small>SOLANA　•　DEX SCREENER　•　PAPER ONLY</small></header>
+<h1>მემკოინების <i>სკანერი</i></h1><p>Solana-ს უახლესი პროფილები • ფასები დოლარში • რეალური ფული არ გამოიყენება</p>
+<div class="grid"><article>ტოკენები<b id="count">—</b></article><article>თავისუფალი თანხა<b id="cash">$1,000</b></article><article>პორტფელი გაყიდვისას<b id="equity">—</b></article><article>დახურული მოგება / ზარალი<b id="pl">—</b></article></div>
+<section><div class="row"><button id="go">განახლება</button><label><input id="auto" type="checkbox" checked> ყოველ 60 წამში</label><label><input type="checkbox" id="filter"> ლიკვიდობა ≥ $20,000</label><button id="csv">CSV ↓</button></div>
+<p role="status" id="status">დაკავშირება…</p><p id="err"></p>
+<div class="row"><input id="mint" placeholder="Solana mint მისამართი" aria-label="Solana mint" maxlength="44"><button id="add">მისამართით დამატება</button></div></section>
+<section id="details"><h3>ტოკენის შემოწმება</h3><p id="audit">აირჩიე „კვლევა“. ნახავ უმსხვილესი ანგარიშების წილს, ტოკენის გამოშვებისა და გაყინვის უფლებებს, სოციალური ბმულების რაოდენობას და შესაძლო რისკებს.</p></section>
+<section><h3>ბაზარი</h3><p>დალაგებულია ლიკვიდობით. 5 წთ სვეტში ჩანს ყიდვების და გაყიდვების რაოდენობა.</p>
+<table><thead><tr><th>ტოკენი / პული</th><th>ასაკი</th><th>ფასი</th><th>ლიკვიდობა</th><th>ბრუნვა 1სთ</th><th>ცვლილება 5წთ</th><th>5 წთ ↑/↓</th><th>ნიშნები</th><th>სიმულაცია</th></tr></thead><tbody id="list"></tbody></table></section>
+<section><h3>ვირტუალური პოზიციები</h3><p id="pos"></p><div id="positions"></div><p id="history"></p></section>
+<details open><summary>მეთოდი და შეზღუდვები</summary><p>DEX Screener-ის ბოლო პროფილები ყველა ახალ ტოკენს არ მოიცავს. ყველა მათგანი მემკოინი არ არის. ასაკი ეხება პულს. თითო მისამართზე ვირჩევთ ყველაზე ლიკვიდურ ხელმისაწვდომ პულს. ფასი შეიძლება დაგვიანებული იყოს.</p>
+<p>„−$10“ ხსნის ვირტუალურ პოზიციას. ყიდვისა და გაყიდვისას ცალ-ცალკე ვაკლებთ 1%-ს და $0.01-ს. ეს ხარჯის ვარაუდია. რეალური გაყიდვის შესაძლებლობა არ მოწმდება. დაკარგული ფასისას პორტფელის ჯამი უცნობია. პოზიციები ინახება ამ ბრაუზერში. CSV მოიცავს მიმდინარე სინჯსა და გარიგებებს.</p>
+<p>რისკის პირობითი ნიშნებია პულის ასაკი 1 საათზე ნაკლები, $20,000-ზე ნაკლები ლიკვიდობა, 5 წუთში მინიმუმ 20% ცვლილება, გაყიდვების არქონა ყიდვების ფონზე და საათში ლიკვიდობაზე ხუთჯერ დიდი ბრუნვა. ნიშნების არქონა უსაფრთხოებას არ ადასტურებს. კონცენტრაციაში შეიძლება პულისა და ბირჟის ანგარიშებიც შედიოდეს. ბმულების რაოდენობა არ ზომავს სოციალურ აქტივობას.</p></details></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),dex='https://api.dexscreener.com/',valid=x=>/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(x),key='vaski.sol.paper.1';
+const fmt=x=>Number.isFinite(x)?'$'+x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'—',price=x=>x>0?'$'+Number(x).toPrecision(5):'—';
+let s={cash:1000,held:{},trades:[],pins:[],profit:0},data=[],last=0,busy=false,check=0,previous={};
+try{const old=JSON.parse(localStorage.getItem(key));if(old&&old.held&&old.trades)s=old}catch{}
+function persist(){try{localStorage.setItem(key,JSON.stringify(s))}catch{$('err').textContent='ბრაუზერმა შენახვა დაბლოკა. გამოიყენე CSV.'}}
+async function json(url,opts={}){const r=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(11000),...opts});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
+function normalize(p){
+const a=p.baseToken.address,L=p.liquidity?.usd,V=p.volume?.h1,c=p.priceChange?.m5,t=p.txns?.m5,h=p.pairCreatedAt?(Date.now()-p.pairCreatedAt)/36e5:null,flags=[];
+if(!L||L<20000)flags.push('დაბალი ან უცნობი ლიკვიდობა');if(h!=null&&h<1)flags.push('ახალი პული');if(Math.abs(c)>=20)flags.push('მკვეთრი მოძრაობა');if(t?.buys>0&&t?.sells===0)flags.push('გაყიდვები არ ჩანს');if(L&&V/L>5)flags.push('მაღალი ბრუნვა');
+if(previous[a]?.pair===p.pairAddress&&L>0&&L<previous[a].L*.7)flags.push('ლიკვიდობა დაეცა >30%');
+return {a,pair:p.pairAddress,name:String(p.baseToken.symbol||'?').slice(0,20),dex:p.dexId,px:Number(p.priceUsd),L,V,c,h,buys:t?.buys,sells:t?.sells,flags,social:p.info?.socials?.length||0}}
+async function refresh(){
+ if(busy)return;busy=true;$('go').disabled=$('add').disabled=true;$('status').textContent='ფასების განახლება…';$('err').textContent='';
+ try{
+ let profiles=[];try{profiles=await json(dex+'token-profiles/latest/v1')}catch(e){$('err').textContent='პროფილები მიუწვდომელია '+e.message}
+ const ids=[...new Set([...Object.keys(s.held),...s.pins,...profiles.filter(p=>p.chainId==='solana').map(p=>p.tokenAddress)].filter(valid))].slice(0,30);
+ if(!ids.length)throw Error('პროფილები ვერ მოიძებნა');
+ let pairs=await json(dex+'tokens/v1/solana/'+ids.join(','));
+ const map=new Map();
+ for(const p of pairs){if(p.chainId!=='solana'||!ids.includes(p.baseToken?.address)||!valid(p.pairAddress)||!(Number(p.priceUsd)>0))continue;
+ const r=normalize(p);if(!map.has(r.a)||(map.get(r.a).L||0)<(r.L||0))map.set(r.a,r)}
+ if(!map.size)throw Error('ფასები მიუწვდომელია');
+ data=[...map.values()].sort((a,b)=>(b.L||0)-(a.L||0));last=Date.now();previous=Object.fromEntries(data.map(x=>[x.a,x]));
+ $('status').textContent=new Date().toLocaleTimeString()+' • მიღებულია '+data.length+' / '+ids.length+' ფასი. '+(s.pins[0]&&!map.has(s.pins[0])?'დამატებული ტოკენის ფასი ვერ მოიძებნა.':'');
+ }catch(e){last=0;$('status').textContent='განახლება ვერ მოხერხდა • '+e.message+' • ძველი ფასებით ვაჭრობა შეჩერებულია'}
+ finally{busy=false;$('go').disabled=$('add').disabled=false;render()}
+}
+function el(tag,txt){let x=document.createElement(tag);x.textContent=txt;return x}
+function btn(txt,fn,off=false){const x=el('button',txt);x.onclick=fn;x.disabled=off;return x}
+const fresh=()=>last>0&&Date.now()-last<95000&&!busy,exit=(p,r)=>Math.max(0,p.units*r.px*.99-.01);
+function trade(a,sell){
+ const r=data.find(x=>x.a===a),p=s.held[a];if(!fresh()||!r||!r.L||!!p!==sell)return;
+ if(!sell&&(s.cash<10||Object.keys(s.held).length>=10))return;
+ const value=sell?exit(p,r):10;
+ if(sell){s.cash+=value;s.profit+=value-10;delete s.held[a]}else{s.cash-=10;s.held[a]={name:r.name,units:9.99*.99/r.px,entry:r.px}}
+ s.trades.push([new Date().toISOString(),sell?'SELL':'BUY',a,r.pair,r.px,value,s.cash]);persist();render()
+}
+function render(){
+ $('cash').textContent=fmt(s.cash);$('pl').textContent=fmt(s.profit);$('list').replaceChildren();$('positions').replaceChildren();
+ const visible=data.filter(r=>!$('filter').checked||r.L>=20000);$('count').textContent=visible.length;
+ for(const r of visible){
+ let tr=$('list').insertRow(),td=tr.insertCell(),link=el('a',r.name);
+ link.href='https://dexscreener.com/solana/'+r.pair;link.target='_blank';link.rel='noopener noreferrer';
+ td.append(link,el('br',''),el('small',r.dex+' · '+r.a.slice(0,5)+'…'+r.a.slice(-4)));
+ for(const z of [r.h==null?'—':r.h<24?r.h.toFixed(1)+'h':Math.floor(r.h/24)+'d',price(r.px),fmt(r.L),fmt(r.V),r.c==null?'—':r.c+'%',(r.buys??'—')+'/'+(r.sells??'—')])tr.insertCell().textContent=z;
+ let flags=tr.insertCell();flags.textContent=r.flags.length?'⚠ '+r.flags.length:'—';flags.title=r.flags.join(', ');flags.className='down';
+ tr.insertCell().append(btn('კვლევა',()=>audit(r)),' ',btn(s.held[r.a]?'ღიაა':'−$10',()=>trade(r.a,false),!!s.held[r.a]||!fresh()||!r.L||s.cash<10||Object.keys(s.held).length>=10))
+ }
+ let total=s.cash;
+ for(const [a,p] of Object.entries(s.held)){const r=data.find(x=>x.a===a),v=r?.L&&fresh()?exit(p,r):NaN;total+=v;
+ let line=el('p',p.name+' • '+a.slice(0,7)+'… • '+fmt(v)+' ('+fmt(v-10)+') ');line.append(btn('ვირტუალური გაყიდვა',()=>trade(a,true),!Number.isFinite(v)));$('positions').append(line)}
+ $('equity').textContent=fmt(total);$('pos').textContent=Object.keys(s.held).length+' / 10 ღია • '+s.trades.length+' ოპერაცია';
+ $('history').textContent=s.trades.slice(-4).map(t=>t[1]+' '+t[2].slice(0,6)+'… '+fmt(t[5])).join('  ·  ')
+}
+async function rpc(method,params){
+ const v=await json('https://api.mainnet-beta.solana.com',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})});if(!v.result?.value)throw Error('RPC');return v.result.value}
+async function audit(r){
+ const id=++check,box=$('audit'),prefix=r.name+' • '+r.a+' • სოციალური ბმულები '+r.social+' • '+(r.flags.join(' • ')||'საბაზრო ფილტრებით ნიშნები არ ჩანს')+' • ';
+ box.textContent=prefix+'მოწმდება…';$('details').scrollIntoView({block:'nearest'});
+ let pct=null,auth='',source='',risks=[];
+ try{
+ const report=await json('https://api.rugcheck.xyz/v1/tokens/'+r.a+'/report');
+ if(report.mint&&report.mint!==r.a)throw Error();
+ const top=report.topHolders?.slice(0,10);
+ if(top?.length&&top.every(t=>Number.isFinite(t.pct))){pct=top.reduce((a,t)=>a+t.pct,0);source='RugCheck'}
+ if(report.token&&'mintAuthority' in report.token&&'freezeAuthority' in report.token)auth=authority(report.token);
+ risks=(report.risks||[]).slice(0,5).map(x=>String(x.name).slice(0,70))
+ }catch{}
+ if(!auth||pct==null)try{
+ const mint=(await rpc('getAccountInfo',[r.a,{encoding:'jsonParsed'}])).data.parsed.info;auth=authority(mint);
+ if(pct==null&&Number(mint.supply)>0){const t=await rpc('getTokenLargestAccounts',[r.a]);if(t.length){pct=100*t.slice(0,10).reduce((a,b)=>a+Number(b.amount),0)/Number(mint.supply);source='Solana RPC'}}
+ }catch{}
+ if(check!==id)return;
+ box.textContent=prefix+(pct!=null&&pct>=0&&pct<=100.01?'უმსხვილესი 10-მდე ანგარიში '+pct.toFixed(2)+'% ('+source+')':'კონცენტრაცია უცნობია')+' • '+(auth||'უფლებები უცნობია')+(risks.length?' • RugCheck: '+risks.join(', '):'')+' ';
+ let link=el('a','Solscan ↗');link.href='https://solscan.io/token/'+r.a;link.target='_blank';link.rel='noopener noreferrer';box.append(link)
+}
+function authority(m){return 'გამოშვების უფლება '+(m.mintAuthority===null?'გაუქმებულია':m.mintAuthority?'აქტიურია':'უცნობია')+' • გაყინვის უფლება '+(m.freezeAuthority===null?'გაუქმებულია':m.freezeAuthority?'აქტიურია':'უცნობია')}
+$('go').onclick=refresh;$('filter').onchange=render;
+$('add').onclick=()=>{let a=$('mint').value.trim();if(!valid(a)){$('err').textContent='შეიყვანე Solana mint მისამართი';return}
+ s.pins=[a,...s.pins.filter(x=>x!==a)].slice(0,5);persist();$('mint').value='';$('filter').checked=false;refresh()};
+$('csv').onclick=()=>{
+ const rows=[['UTC','type','mint','pool','priceUsd','paperValue','cash','liquidity','volume1h','buys5m','sells5m','change5m'],...s.trades,...data.map(r=>[last?new Date(last).toISOString():'STALE','QUOTE',r.a,r.pair,r.px,'','',r.L,r.V,r.buys,r.sells,r.c])];
+ const a=el('a','');a.href=URL.createObjectURL(new Blob([rows.map(x=>x.join(',')).join('\r\n')],{type:'text/csv'}));a.download='SolanaRadar-'+Date.now()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
+setInterval(()=>{if($('auto').checked)refresh()},60000);setInterval(()=>{if(last&&Date.now()-last>95000&&!busy){last=0;$('status').textContent='ფასები მოძველდა. დააჭირე განახლებას.';render()}},5000);render();refresh()
+</script></html>
